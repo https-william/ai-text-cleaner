@@ -2,8 +2,9 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Clean — Distraction-Free AI Proofreader</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c2410c'/%3E%3Cpath d='M10 22h12M19 9l4 4-9 9-4 1 1-4z' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta name="description" content="Single-canvas editorial proofreader that detects and cleans AI formatting artifacts in place with instant undo and inline diff." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -52,7 +53,7 @@
     }
 
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; min-height: 100dvh; }
+    html, body { margin: 0; padding: 0; min-height: 100dvh; scroll-padding-block-start: 78px; }
     body {
       font-family: var(--font-sans);
       background: var(--canvas);
@@ -65,7 +66,7 @@
     /* Whisper-Quiet Floating Header */
     .top-wrap {
       position: fixed;
-      top: 14px;
+      top: calc(12px + env(safe-area-inset-top));
       left: 0;
       right: 0;
       z-index: 30;
@@ -206,21 +207,21 @@
     /* Floating Bottom Proofreader Action Pill */
     .action-dock {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 30;
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 10px 8px 18px;
+      padding: 6px 8px 6px 16px;
       border-radius: 999px;
       background: var(--glass);
       backdrop-filter: saturate(180%) blur(26px);
       -webkit-backdrop-filter: saturate(180%) blur(26px);
       border: 1px solid var(--hairline-strong);
       box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14);
-      max-width: calc(100vw - 24px);
+      max-width: calc(100% - 24px);
       overflow-x: auto;
     }
     .dock-status {
@@ -255,9 +256,10 @@
       border: 1px solid var(--hairline);
       border-radius: 24px;
       padding: 24px;
-      width: min(440px, calc(100vw - 32px));
+      width: min(440px, calc(100% - 32px));
       background: var(--paper);
       color: var(--ink);
+      overscroll-behavior: contain;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
     }
     dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.36); backdrop-filter: blur(8px); }
