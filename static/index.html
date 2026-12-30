@@ -299,16 +299,21 @@
   </div>
 
   <main class="doc-wrap">
+    <section style="margin-bottom:18px;">
+      <h1 style="margin:0 0 6px; font-family:var(--font-serif); font-size:clamp(1.6rem, 3vw, 2.15rem); font-weight:500; letter-spacing:-0.02em; line-height:1.15;">Remove AI formatting clutter in one click</h1>
+      <p style="margin:0; font-size:0.92rem; color:var(--ink-secondary); max-width:62ch;">Paste any ChatGPT, Claude, or Gemini draft below. This tool detects em dashes, stray backslashes, markdown symbols, curly quotes, and hidden characters, then cleans them in place without changing your words.</p>
+    </section>
+
     <article class="doc-sheet">
       <div class="doc-meta">
         <span id="wordCount">0 words · Meaning retained 100%</span>
         <div class="seg" role="tablist">
-          <button class="seg-btn active" id="tabWrite" type="button">Document</button>
-          <button class="seg-btn" id="tabDiff" type="button">Inspect Diff</button>
+          <button class="seg-btn active" id="tabWrite" type="button">1. Edit / Clean</button>
+          <button class="seg-btn" id="tabDiff" type="button">2. Inspect Clutter</button>
         </div>
       </div>
 
-      <textarea id="editor" placeholder="Paste any AI-generated draft directly onto this page..."></textarea>
+      <textarea id="editor" placeholder="Step 1: Paste an AI-generated draft here (or click 'Sample' in the top bar).&#10;Step 2: Switch to 'Inspect Clutter' to see every caught dash, backslash, and markdown tag highlighted.&#10;Step 3: Click 'Clean in place' below to strip them with instant Undo."></textarea>
       <div id="diffView" class="hidden"></div>
     </article>
   </main>
