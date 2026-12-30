@@ -1,5 +1,9 @@
 # AI Text Cleaner (Web App + Chrome/Edge Extension)
 
+**Student:** Popoola William Ariseoluwa  
+**Course:** Financial Technology (CSC 331 — Artificial Intelligence)  
+**Matric Number:** `24AG034864`
+
 A deterministic text cleaner built for **CSC 331 (Artificial Intelligence)** that removes formatting artifacts commonly left in AI-generated drafts while keeping the original words and meaning intact.
 
 ## What it removes
