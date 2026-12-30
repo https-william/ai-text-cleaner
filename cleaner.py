@@ -32,7 +32,15 @@ def _semantic_retention(original: str, cleaned: str) -> float:
     return round((retained / len(orig_set)) * 100.0, 1)
 
 
-def clean_ai_text(text: str) -> dict[str, Any]:
+def clean_ai_text(
+    text: str,
+    *,
+    remove_dashes: bool = True,
+    remove_backslashes: bool = True,
+    remove_markdown: bool = True,
+    normalize_quotes: bool = True,
+    remove_invisible: bool = True,
+) -> dict[str, Any]:
     """Strip AI formatting artifacts (dashes, backslashes, markdown, hidden chars) cleanly."""
     if not text:
         return {
@@ -51,52 +59,63 @@ def clean_ai_text(text: str) -> dict[str, Any]:
     result = text
 
     # 1. Remove zero-width / invisible unicode characters and non-breaking spaces
-    invisible_count = len(INVISIBLE_RE.findall(result)) + len(NBSP_RE.findall(result))
-    result = INVISIBLE_RE.sub("", result)
-    result = NBSP_RE.sub(" ", result)
+    invisible_count = 0
+    if remove_invisible:
+        invisible_count = len(INVISIBLE_RE.findall(result)) + len(NBSP_RE.findall(result))
+        result = INVISIBLE_RE.sub("", result)
+        result = NBSP_RE.sub(" ", result)
 
     # 2. Normalize curly quotes and smart apostrophes
-    curly_map = {
-        "\u201c": '"',
-        "\u201d": '"',
-        "\u2018": "'",
-        "\u2019": "'",
-    }
-    curly_count = sum(result.count(ch) for ch in curly_map)
-    for bad, good in curly_map.items():
-        result = result.replace(bad, good)
+    curly_count = 0
+    if normalize_quotes:
+        curly_map = {
+            "\u201c": '"',
+            "\u201d": '"',
+            "\u2018": "'",
+            "\u2019": "'",
+        }
+        curly_count = sum(result.count(ch) for ch in curly_map)
+        for bad, good in curly_map.items():
+            result = result.replace(bad, good)
 
     # 3. Remove horizontal divider lines (---, ***, ___)
-    hr_count = len(HORIZONTAL_RULE_RE.findall(result))
-    result = HORIZONTAL_RULE_RE.sub("", result)
+    hr_count = 0
+    if remove_markdown:
+        hr_count = len(HORIZONTAL_RULE_RE.findall(result))
+        result = HORIZONTAL_RULE_RE.sub("", result)
 
     # 4. Unescape markdown backslashes (\*, \_, \#) and strip remaining stray backslashes
-    esc_count = len(ESCAPED_PUNCT_RE.findall(result))
-    result = ESCAPED_PUNCT_RE.sub(r"\1", result)
-    stray_bs_count = len(STRAY_BACKSLASH_RE.findall(result))
-    result = STRAY_BACKSLASH_RE.sub("", result)
-    backslashes_removed = esc_count + stray_bs_count
+    backslashes_removed = 0
+    if remove_backslashes:
+        esc_count = len(ESCAPED_PUNCT_RE.findall(result))
+        result = ESCAPED_PUNCT_RE.sub(r"\1", result)
+        stray_bs_count = len(STRAY_BACKSLASH_RE.findall(result))
+        result = STRAY_BACKSLASH_RE.sub("", result)
+        backslashes_removed = esc_count + stray_bs_count
 
     # 5. Strip markdown headings, bold/italic wrappers, and backticks while preserving words
     md_count = hr_count
-    md_count += len(HEADING_RE.findall(result))
-    result = HEADING_RE.sub("", result)
+    if remove_markdown:
+        md_count += len(HEADING_RE.findall(result))
+        result = HEADING_RE.sub("", result)
 
-    md_count += len(BOLD_ITALIC_RE.findall(result))
-    result = BOLD_ITALIC_RE.sub(r"\1", result)
+        md_count += len(BOLD_ITALIC_RE.findall(result))
+        result = BOLD_ITALIC_RE.sub(r"\1", result)
 
-    md_count += len(BOLD_RE.findall(result))
-    result = BOLD_RE.sub(lambda m: m.group(1) or m.group(2) or "", result)
+        md_count += len(BOLD_RE.findall(result))
+        result = BOLD_RE.sub(lambda m: m.group(1) or m.group(2) or "", result)
 
-    md_count += len(ITALIC_RE.findall(result))
-    result = ITALIC_RE.sub(r"\1", result)
+        md_count += len(ITALIC_RE.findall(result))
+        result = ITALIC_RE.sub(r"\1", result)
 
-    md_count += len(INLINE_CODE_RE.findall(result))
-    result = INLINE_CODE_RE.sub(r"\1", result)
+        md_count += len(INLINE_CODE_RE.findall(result))
+        result = INLINE_CODE_RE.sub(r"\1", result)
 
     # 6. Replace em dashes, en dashes, and spaced double hyphens with natural commas
-    dashes_removed = len(EM_EN_DASH_RE.findall(result))
-    result = EM_EN_DASH_RE.sub(", ", result)
+    dashes_removed = 0
+    if remove_dashes:
+        dashes_removed = len(EM_EN_DASH_RE.findall(result))
+        result = EM_EN_DASH_RE.sub(", ", result)
 
     # 7. Clean punctuation collisions and extra whitespace
     result = re.sub(r",\s*,+", ", ", result)

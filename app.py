@@ -24,6 +24,11 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 class CleanRequest(BaseModel):
     text: str
+    remove_dashes: bool = True
+    remove_backslashes: bool = True
+    remove_markdown: bool = True
+    normalize_quotes: bool = True
+    remove_invisible: bool = True
 
 
 @app.get("/")
@@ -38,7 +43,14 @@ def health() -> dict[str, str]:
 
 @app.post("/api/clean")
 def clean_endpoint(req: CleanRequest) -> dict[str, object]:
-    return clean_ai_text(req.text)
+    return clean_ai_text(
+        req.text,
+        remove_dashes=req.remove_dashes,
+        remove_backslashes=req.remove_backslashes,
+        remove_markdown=req.remove_markdown,
+        normalize_quotes=req.normalize_quotes,
+        remove_invisible=req.remove_invisible,
+    )
 
 
 if __name__ == "__main__":

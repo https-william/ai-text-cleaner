@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Text Cleaner - Proofreader Workbench</title>
-  <meta name="description" content="Strip em dashes, stray backslashes, markdown clutter, and hidden unicode characters from AI-generated drafts without changing meaning." />
+  <meta name="description" content="Live AI text cleaner with proofreader highlight diff, granular rule toggles, and Chrome/Edge browser extension." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -20,7 +20,7 @@
       --ink-faint: #71717a;
       --accent: #c2410c;
       --accent-ink: #ffffff;
-      --accent-soft: rgba(194, 65, 12, 0.10);
+      --accent-soft: rgba(194, 65, 12, 0.12);
       --ok: #15803d;
       --ok-soft: rgba(21, 128, 61, 0.11);
       --radius-sm: 6px;
@@ -43,7 +43,7 @@
       --ink-faint: #71717a;
       --accent: #fb923c;
       --accent-ink: #230f04;
-      --accent-soft: rgba(251, 146, 60, 0.14);
+      --accent-soft: rgba(251, 146, 60, 0.16);
       --ok: #4ade80;
       --ok-soft: rgba(74, 222, 128, 0.14);
     }
@@ -83,13 +83,7 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      font-size: 0.96rem;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.96rem; }
     .brand-mark {
       width: 32px;
       height: 32px;
@@ -101,11 +95,7 @@
       flex-shrink: 0;
     }
 
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 30px 20px 64px;
-    }
+    main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
 
     .hero {
       display: flex;
@@ -113,7 +103,7 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     h1 {
       margin: 0 0 6px;
@@ -124,13 +114,7 @@
       line-height: 1.12;
       text-wrap: balance;
     }
-    .subtitle {
-      margin: 0;
-      color: var(--ink-muted);
-      font-size: 0.96rem;
-      max-width: 60ch;
-      text-wrap: pretty;
-    }
+    .subtitle { margin: 0; color: var(--ink-muted); font-size: 0.96rem; max-width: 60ch; text-wrap: pretty; }
     .ext-note {
       font-family: var(--font-mono);
       font-size: 0.78rem;
@@ -141,14 +125,30 @@
       padding: 6px 11px;
     }
 
-    .workbench {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
+    .rules-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
     }
-    @media (max-width: 860px) {
-      .workbench { grid-template-columns: 1fr; }
+    .rule-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.85rem;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
     }
+    .rule-item input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+
+    .workbench { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 860px) { .workbench { grid-template-columns: 1fr; } }
 
     .sheet {
       background: var(--surface);
@@ -165,11 +165,7 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    .sheet-label {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
+    .sheet-label { font-size: 0.92rem; font-weight: 700; color: var(--ink); }
     .counter {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
@@ -177,7 +173,33 @@
       color: var(--ink-faint);
     }
 
-    textarea {
+    .mini-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+    }
+    .mini-tab {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    textarea, .diff-view {
       width: 100%;
       min-height: 300px;
       padding: 15px;
@@ -188,24 +210,26 @@
       font-family: var(--font-sans);
       font-size: 0.96rem;
       line-height: 1.65;
-      resize: vertical;
-      transition: border-color 150ms var(--ease-out);
     }
-    textarea:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
-      border-color: var(--accent);
+    textarea { resize: vertical; transition: border-color 150ms var(--ease-out); }
+    textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+    textarea[readonly], .diff-view { background: var(--surface); }
+    .diff-view {
+      white-space: pre-wrap;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
     }
-    textarea[readonly] {
-      background: var(--surface);
+    .artifact-hit {
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: line-through;
+      padding: 0 3px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.9em;
     }
 
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
-    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .btn {
       min-height: 44px;
       padding: 0 18px;
@@ -223,7 +247,7 @@
       transition: transform 140ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
     }
     .btn:active { transform: scale(0.98); }
-    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn:focus-visible, .mini-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .btn-primary { background: var(--accent); color: var(--accent-ink); }
     .btn-secondary { background: var(--raised); color: var(--ink); border-color: var(--hairline-strong); }
     .btn-sm { min-height: 36px; padding: 0 12px; font-size: 0.84rem; }
@@ -243,11 +267,7 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .ledger-title {
-      margin: 0;
-      font-size: 0.94rem;
-      font-weight: 700;
-    }
+    .ledger-title { margin: 0; font-size: 0.94rem; font-weight: 700; }
     .retention-pill {
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
@@ -258,17 +278,9 @@
       background: var(--ok-soft);
       color: var(--ok);
     }
-    .ledger-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 10px;
-    }
-    @media (max-width: 860px) {
-      .ledger-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    @media (max-width: 480px) {
-      .ledger-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    .ledger-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+    @media (max-width: 860px) { .ledger-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 480px) { .ledger-grid { grid-template-columns: repeat(2, 1fr); } }
     .metric {
       padding: 12px;
       border-radius: var(--radius-md);
@@ -285,12 +297,8 @@
       line-height: 1.2;
     }
     .metric-val.highlight { color: var(--accent); }
-    .metric-lbl {
-      display: block;
-      margin-top: 4px;
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-    }
+    .metric-lbl { display: block; margin-top: 4px; font-size: 0.78rem; color: var(--ink-muted); }
+    .hidden { display: none !important; }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
@@ -317,9 +325,17 @@
     <div class="hero">
       <div>
         <h1>Strip AI formatting clutter, keep the meaning</h1>
-        <p class="subtitle">Remove em dashes, stray backslashes, markdown wrappers, and hidden unicode characters while preserving real hyphenated words and original intent.</p>
+        <p class="subtitle">Cleans live as you paste. Toggle individual rules or switch to Inspect Changes to see every removed dash, backslash, and markdown marker.</p>
       </div>
-      <span class="ext-note">Chrome &amp; Edge plugin included in extension/</span>
+      <span class="ext-note">Chrome &amp; Edge plugin in extension/</span>
+    </div>
+
+    <div class="rules-bar" aria-label="Cleaning rules">
+      <label class="rule-item"><input type="checkbox" id="ruleDashes" checked /><span>Em/en dashes</span></label>
+      <label class="rule-item"><input type="checkbox" id="ruleBackslashes" checked /><span>Backslashes</span></label>
+      <label class="rule-item"><input type="checkbox" id="ruleMarkdown" checked /><span>Markdown symbols</span></label>
+      <label class="rule-item"><input type="checkbox" id="ruleQuotes" checked /><span>Curly quotes</span></label>
+      <label class="rule-item"><input type="checkbox" id="ruleInvisible" checked /><span>Hidden unicode</span></label>
     </div>
 
     <div class="workbench">
@@ -328,22 +344,26 @@
           <label class="sheet-label" for="rawInput">Original draft</label>
           <span class="counter" id="rawCount">0 words · 0 chars</span>
         </div>
-        <textarea id="rawInput" placeholder="Paste AI-generated text here..."></textarea>
+        <textarea id="rawInput" placeholder="Paste AI-generated text here (cleans automatically)..."></textarea>
         <div class="actions">
-          <button class="btn btn-primary" id="cleanBtn" type="button">Clean draft</button>
-          <button class="btn btn-secondary" id="sampleBtn" type="button">Load sample</button>
+          <button class="btn btn-primary" id="sampleBtn" type="button">Load sample draft</button>
           <button class="btn btn-secondary" id="clearBtn" type="button">Clear</button>
         </div>
       </section>
 
       <section class="sheet" aria-label="Cleaned output">
         <div class="sheet-head">
-          <label class="sheet-label" for="cleanOutput">Cleaned output</label>
+          <div class="mini-tabs" role="tablist">
+            <button class="mini-tab active" id="viewCleanBtn" type="button" role="tab" aria-selected="true">Clean output</button>
+            <button class="mini-tab" id="viewDiffBtn" type="button" role="tab" aria-selected="false">Inspect changes</button>
+          </div>
           <span class="counter" id="cleanCount">0 words · 0 chars</span>
         </div>
-        <textarea id="cleanOutput" readonly placeholder="Your cleaned prose appears here..."></textarea>
+        <textarea id="cleanOutput" readonly placeholder="Your cleaned prose appears live here..."></textarea>
+        <div id="diffView" class="diff-view hidden" aria-label="Highlighted removed artifacts"></div>
         <div class="actions">
-          <button class="btn btn-secondary" id="copyBtn" type="button">Copy cleaned text</button>
+          <button class="btn btn-primary" id="copyBtn" type="button">Copy cleaned text</button>
+          <button class="btn btn-secondary" id="downloadBtn" type="button">Download .txt</button>
         </div>
       </section>
     </div>
@@ -387,12 +407,26 @@
     const themeBtn = document.getElementById("themeBtn");
     const rawInput = document.getElementById("rawInput");
     const cleanOutput = document.getElementById("cleanOutput");
+    const diffView = document.getElementById("diffView");
+    const viewCleanBtn = document.getElementById("viewCleanBtn");
+    const viewDiffBtn = document.getElementById("viewDiffBtn");
     const rawCount = document.getElementById("rawCount");
     const cleanCount = document.getElementById("cleanCount");
     const copyBtn = document.getElementById("copyBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
     const retentionPill = document.getElementById("retentionPill");
 
+    const rules = {
+      dashes: document.getElementById("ruleDashes"),
+      backslashes: document.getElementById("ruleBackslashes"),
+      markdown: document.getElementById("ruleMarkdown"),
+      quotes: document.getElementById("ruleQuotes"),
+      invisible: document.getElementById("ruleInvisible"),
+    };
+
     const SAMPLE = `### Overview\n**Artificial Intelligence** — when built carefully — solves real-time problems\\! However, generated drafts often carry **markdown markers**, stray \\\\ backslashes, double -- hyphens, and “curly quotes” that read like a template.\n---\nRun \`clean_ai_text\` to strip every formatting artifact while keeping the original meaning intact.`;
+
+    let debounceTimer = null;
 
     themeBtn.onclick = () => {
       html.classList.add("theme-switching");
@@ -401,6 +435,44 @@
       themeBtn.textContent = next === "light" ? "Dark" : "Light";
       requestAnimationFrame(() => html.classList.remove("theme-switching"));
     };
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function buildHighlightDiff(src) {
+      if (!src) return '<span style="color:var(--ink-faint);">Paste text on the left to inspect removed artifacts inline.</span>';
+      let out = escapeHtml(src);
+      if (rules.markdown.checked) {
+        out = out.replace(/(^|\n)(#{1,6}\s+)/g, '$1<span class="artifact-hit">$2</span>');
+        out = out.replace(/(\*{1,3}|__|`|^\s*---+\s*$)/gm, '<span class="artifact-hit">$1</span>');
+      }
+      if (rules.backslashes.checked) {
+        out = out.replace(/(\\+)/g, '<span class="artifact-hit">$1</span>');
+      }
+      if (rules.dashes.checked) {
+        out = out.replace(/([—–]| --+ )/g, '<span class="artifact-hit">$1</span>');
+      }
+      if (rules.quotes.checked) {
+        out = out.replace(/([“”‘’])/g, '<span class="artifact-hit">$1</span>');
+      }
+      return out;
+    }
+
+    function setOutputTab(mode) {
+      const isClean = mode === "clean";
+      viewCleanBtn.classList.toggle("active", isClean);
+      viewDiffBtn.classList.toggle("active", !isClean);
+      viewCleanBtn.setAttribute("aria-selected", String(isClean));
+      viewDiffBtn.setAttribute("aria-selected", String(!isClean));
+      cleanOutput.classList.toggle("hidden", !isClean);
+      diffView.classList.toggle("hidden", isClean);
+    }
+
+    viewCleanBtn.onclick = () => setOutputTab("clean");
+    viewDiffBtn.onclick = () => setOutputTab("diff");
 
     function formatCounts(str) {
       const trimmed = str.trim();
@@ -413,13 +485,19 @@
       cleanCount.textContent = formatCounts(cleanOutput.value);
     }
 
-    rawInput.addEventListener("input", updateCounters);
-
     async function runClean() {
+      diffView.innerHTML = buildHighlightDiff(rawInput.value);
       const res = await fetch("/api/clean", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: rawInput.value }),
+        body: JSON.stringify({
+          text: rawInput.value,
+          remove_dashes: rules.dashes.checked,
+          remove_backslashes: rules.backslashes.checked,
+          remove_markdown: rules.markdown.checked,
+          normalize_quotes: rules.quotes.checked,
+          remove_invisible: rules.invisible.checked,
+        }),
       });
       const data = await res.json();
       cleanOutput.value = data.cleaned_text;
@@ -435,11 +513,20 @@
       updateCounters();
     }
 
-    document.getElementById("cleanBtn").onclick = runClean;
+    function scheduleClean() {
+      updateCounters();
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(runClean, 160);
+    }
+
+    rawInput.addEventListener("input", scheduleClean);
+    Object.values(rules).forEach((el) => el.addEventListener("change", runClean));
+
     document.getElementById("sampleBtn").onclick = () => { rawInput.value = SAMPLE; runClean(); };
     document.getElementById("clearBtn").onclick = () => {
       rawInput.value = "";
       cleanOutput.value = "";
+      diffView.innerHTML = buildHighlightDiff("");
       ["statTotal", "statDashes", "statBackslashes", "statMarkdown", "statQuotes", "statHidden"]
         .forEach((id) => (document.getElementById(id).textContent = "0"));
       retentionPill.textContent = "Meaning retained: 100.0%";
@@ -450,6 +537,16 @@
       await navigator.clipboard.writeText(cleanOutput.value);
       copyBtn.textContent = "Copied";
       setTimeout(() => (copyBtn.textContent = "Copy cleaned text"), 1400);
+    };
+    downloadBtn.onclick = () => {
+      if (!cleanOutput.value) return;
+      const blob = new Blob([cleanOutput.value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "cleaned-text.txt";
+      a.click();
+      URL.revokeObjectURL(url);
     };
   </script>
 </body>
